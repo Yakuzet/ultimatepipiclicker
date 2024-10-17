@@ -177,7 +177,7 @@
         <!-- Yosu 41 and Version 2.0 at the bottom right -->
         <div class="version-info">
             <p>Yosu41</p>
-            <p>Version 2.0</p>
+            <p>Version 2.1</p>
         </div>
     </div>
 
@@ -188,6 +188,9 @@
     let lowScore = null;
     let last10Scores = [];
     let failureChance = 0;
+    
+    // New variable to control debug mode
+    const debugMode = false; // Set to false to disable debug mode
 
     const clickBtn = document.getElementById('click-btn');
     const clicksDisplay = document.getElementById('clicks');
@@ -196,6 +199,34 @@
     const lowScoreDisplay = document.getElementById('low-score');
     const totalClicksDisplay = document.getElementById('total-clicks');
     const buttonImg = document.getElementById('button-img');
+
+    // Create a debug button dynamically if debugMode is true
+    function createDebugButton() {
+        if (!debugMode) return;
+        
+        const debugButton = document.createElement('button');
+        debugButton.textContent = 'Delete Game Data';
+        debugButton.style.position = 'absolute';
+        debugButton.style.top = '10px';
+        debugButton.style.left = '10px';
+        debugButton.style.backgroundColor = 'red';
+        debugButton.style.color = 'white';
+        debugButton.style.padding = '10px';
+        debugButton.style.border = 'none';
+        debugButton.style.cursor = 'pointer';
+        
+        debugButton.addEventListener('click', () => {
+            // Clears all localStorage data for this game
+            localStorage.removeItem('highScore');
+            localStorage.removeItem('lowScore');
+            localStorage.removeItem('totalClicks');
+            localStorage.removeItem('last10Scores');
+            alert('Game data has been deleted!');
+            resetGameData();
+        });
+        
+        document.body.appendChild(debugButton);
+    }
 
     function getRandomNumber() {
         const array = new Uint32Array(1);
@@ -227,6 +258,22 @@
         localStorage.setItem('last10Scores', JSON.stringify(last10Scores));
     }
 
+    function resetGameData() {
+        clicks = 0;
+        totalClicks = 0;
+        highScore = 0;
+        lowScore = null;
+        last10Scores = [];
+        failureChance = 0;
+
+        highScoreDisplay.textContent = highScore;
+        lowScoreDisplay.textContent = 'N/A';
+        totalClicksDisplay.textContent = totalClicks;
+        clicksDisplay.textContent = clicks;
+
+        updateScoresDisplay();
+    }
+
     function updateScoresDisplay() {
         scoresDisplay.innerHTML = '';
         last10Scores.forEach(score => {
@@ -240,9 +287,13 @@
     function checkHighScore() {
         if (clicks > highScore) {
             highScore = clicks;
-            lowScore = lowScore === null ? clicks : Math.min(lowScore, clicks);
-            saveGameData();
         }
+        if (lowScore === null || clicks < lowScore) {
+            lowScore = clicks;
+        }
+        saveGameData();
+        highScoreDisplay.textContent = highScore;
+        lowScoreDisplay.textContent = lowScore === null ? 'N/A' : lowScore;
     }
 
     clickBtn.addEventListener('mousedown', () => {
@@ -253,17 +304,16 @@
             last10Scores.unshift(clicks);
             if (last10Scores.length > 10) last10Scores.pop();
 
-            totalClicks += clicks;
+            checkHighScore();
+
+            totalClicks++;
             clicks = 0;
             failureChance = 0;
 
             saveGameData();
             updateScoresDisplay();
-            highScoreDisplay.textContent = highScore;
-            lowScoreDisplay.textContent = lowScore;
             totalClicksDisplay.textContent = totalClicks;
 
-            checkHighScore();
         } else {
             clicks++;
             totalClicks++;
@@ -279,10 +329,13 @@
     });
 
     window.onload = function () {
-        alert("Welcome to the Clicking Game! Rules: Click the button as many times as you can without failing. If you fail, your score resets, but your total clicks will be saved!");
+        alert("Welcome to the Clicking Game! Game rule is every time you click, the chance of failure increases by 1%. If you fail, you'll have to start over. Try to reach 100%! GOOD LUCK!!!");
+        alert("Best score is 42 so far.");
         loadGameData();
+        createDebugButton(); // Add the debug button if debugMode is true
     };
-    </script>
+</script>
+
 
 </body>
 </html>
