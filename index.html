@@ -1,341 +1,939 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ultimate Pipi Clicker</title>
-    <link href="https://fonts.googleapis.com/css2?family=Nabla&family=Libre+Barcode+128+Text&family=Coiny&family=Honk&family=Jacquarda+Bastarda+9&family=Gaegu:wght@400&family=Silkscreen&display=swap" rel="stylesheet">
-    <style>
-        body {
-			font-family: 'Gaegu', sans-serif;
-			margin: 0;
-			padding: 0;
-			background-image: url('bg.png');
-			background-size: cover; /* Ensure the background image covers the entire screen */
-			background-position: center; /* Center the background image */
-			background-repeat: no-repeat; /* Prevent the image from repeating */
-		}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ultimate Pipi Clicker</title>
+<meta name="description" content="Every click raises the explosion chance by 1%. How far can you pipi?">
+<meta name="theme-color" content="#140b22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff3b5c'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='17' cy='38' r='7'/%3E%3Ccircle cx='27' cy='45' r='7'/%3E%3Cpath d='M22 32 C30 22 44 16 52 19 C54 24 44 32 31 38'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Coiny&family=Gaegu:wght@700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #140b22;
+    --bg2: #22103a;
+    --ink: #fff6ee;
+    --muted: #b9a8cf;
+    --card: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.12);
+    --red: #ff3b5c;
+    --red-d: #c41c3d;
+    --yellow: #ffd23f;
+    --mint: #3ddc97;
+    --f-display: 'Coiny', 'Arial Rounded MT Bold', 'Rubik', system-ui, sans-serif;
+    --f-hand: 'Gaegu', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    --f-ui: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --heat: 0;
+    --risk-hue: 145;    /* set from JS */
+    --shake: 0px;       /* set from JS */
+    --ease-out: cubic-bezier(.2, .9, .25, 1.2);
+  }
 
-        .container {
-            display: flex;
-            justify-content: space-between;
-            height: 100vh;
-            position: relative;
-        }
-        .sidebar {
-            width: 200px;
-            background-color: #f4f4f4;
-            padding: 20px;
-            box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
-            font-family: 'Gaegu', sans-serif; /* Changed to Gaegu for Last 10 Scores */
-        }
-        .sidebar h3 {
-            margin-top: 0;
-            font-family: 'Gaegu', sans-serif; /* Font for "Last 10 Pipi" title */
-			text-shadow: 1px 1px 0px white,   /* White outline effect */
-                 -1px 1px 0px white,
-                 1px -1px 0px white,
-                 -1px -1px 0px white;
-        }
-        .score {
-            margin: 5px 0;
-            font-size: 20px;
-            font-family: 'Gaegu', sans-serif; /* Font for individual scores in Last 10 Scores */
-			text-shadow: 1px 1px 0px white,   /* White outline effect */
-                 -1px 1px 0px white,
-                 1px -1px 0px white,
-                 -1px -1px 0px white;
-        }
-        .main {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        h1 {
-            font-family: 'Nabla', sans-serif; /* Font for main big title */
-            font-size: 48px;
-        }
-        .stats {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-			background-image: url('sb.png');
-			background-size: cover; /* Ensure the sidebar background covers the entire sidebar */
-			background-position: center; /* Center the sidebar background */
-			background-repeat: no-repeat; /* Prevent the image from repeating */
-			background-color: #fff;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            text-align: right;
-        }
-        #click-btn {
-            padding: 0;
-            border: none;
-            background-color: transparent;
-            cursor: pointer;
-        }
-        .logo-container {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            display: flex;
-            align-items: center;
-        }
-        .logo-container img {
-            width: 50px;
-            height: 50px;
-            margin-right: 10px;
-        }
-        .logo-container h2 {
-            margin: 0;
-            font-family: 'Honk', sans-serif; /* Font for text next to logo */
-        }
-        /* Main score text styling */
-        #clicks {
-			font-family: 'Coiny', sans-serif; /* Font for the main score */
-			font-size: 64px;
-			color: black; /* Text color */
-				text-shadow: 4px 4px 0px white,   /* White outline effect */
-					-4px 4px 0px white,
-					4px -4px 0px white,
-					-4px -4px 0px white;
-		}
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--f-ui);
+    color: var(--ink);
+    background: var(--bg);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
 
-        /* Move the last 10 scores to the bottom left */
-        .sidebar {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-			background-color: #fff;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            text-align: right;
-			background-image: url('sb.png');
-			background-size: cover; /* Ensure the sidebar background covers the entire sidebar */
-			background-position: center; /* Center the sidebar background */
-			background-repeat: no-repeat; /* Prevent the image from repeating */
-        }
-        .version-info {
-            position: absolute;
-            bottom: 10px;
-            right: 10px;
-            text-align: right;
-            font-family: 'Libre Barcode 128 Text', cursive; /* Font for Yosu 41 and version */
-            font-size: 32px;
-			text-shadow: 1px 1px 0px white,   /* White outline effect */
-                 -1px 1px 0px white,
-                 1px -1px 0px white,
-                 -1px -1px 0px white;
-        }
-        /* Fonts for High Pipi, Lowest Mimi, and Total Pipi */
-        .stats p {
-            font-family: 'Silkscreen', cursive;
-			text-shadow: 1px 1px 0px white,   /* White outline effect */
-                 -1px 1px 0px white,
-                 1px -1px 0px white,
-                 -1px -1px 0px white;
-        }
-    </style>
+  /* ---------- background ---------- */
+  .bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(1200px 800px at 50% 110%, color-mix(in oklab, var(--red) calc(var(--heat) * 70%), var(--bg2)) 0%, transparent 70%),
+      radial-gradient(900px 600px at 50% -20%, #2c1450 0%, transparent 70%),
+      var(--bg);
+    transition: background 0.4s;
+  }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.45;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  .blob.b1 { width: 420px; height: 420px; background: #6b2cff; left: -120px; top: 10%; }
+  .blob.b2 { width: 360px; height: 360px; background: #ff3b8a; right: -100px; top: 45%; animation-duration: 28s; }
+  .blob.b3 { width: 300px; height: 300px; background: #ffb13b; left: 40%; bottom: -160px; animation-duration: 34s; opacity: calc(0.15 + var(--heat) * 0.5); }
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(60px, -40px) scale(1.15); }
+    100% { transform: translate(-40px, 30px) scale(0.95); }
+  }
+  .grain {
+    position: absolute; inset: -50%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    opacity: 0.07; mix-blend-mode: overlay;
+    animation: grain 1s steps(4) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); }
+    50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); }
+  }
+
+  /* ---------- layout ---------- */
+  .app {
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: 1fr minmax(320px, 520px) 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "top top top"
+      "left main right"
+      "foot foot foot";
+    gap: 16px 28px;
+    padding: 18px 26px;
+  }
+  .app.shake { animation: screenShake 0.5s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes screenShake {
+    10%, 90% { transform: translate(-2px, 1px); }
+    20%, 80% { transform: translate(5px, -3px); }
+    30%, 50%, 70% { transform: translate(-9px, 4px) rotate(-0.6deg); }
+    40%, 60% { transform: translate(9px, -4px) rotate(0.6deg); }
+  }
+
+  header {
+    grid-area: top;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(145deg, var(--red), #ff7a59);
+    display: grid; place-items: center;
+    box-shadow: 0 6px 0 var(--red-d), 0 10px 24px rgba(255, 59, 92, 0.35);
+    transform: rotate(-6deg);
+    animation: logoBob 3s ease-in-out infinite;
+  }
+  @keyframes logoBob { 50% { transform: rotate(6deg) translateY(-2px); } }
+  .brand-logo svg { width: 32px; height: 32px; }
+  .brand-name {
+    font-family: var(--f-hand); font-size: 26px; line-height: 0.9; letter-spacing: 0.5px;
+  }
+  .brand-name small { display: block; font-size: 15px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; }
+
+  .tools { display: flex; gap: 8px; }
+  .icon-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); font: 600 14px var(--f-ui);
+    height: 40px; min-width: 40px; padding: 0 12px; border-radius: 12px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.15s var(--ease-out), background 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-2px); }
+  .icon-btn:active { transform: translateY(1px) scale(0.96); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ---------- center ---------- */
+  main {
+    grid-area: main;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 6px 0 10px;
+  }
+  .title {
+    font-family: var(--f-display); font-weight: 400;
+    font-size: clamp(30px, 5.4vw, 52px); line-height: 1; margin: 0 0 4px;
+    background: linear-gradient(180deg, #fff 10%, #ffd9a8 60%, #ff9a6b);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #6a1e3c) drop-shadow(0 10px 20px rgba(0,0,0,.4));
+  }
+  .title span { display: inline-block; animation: wave 2.6s ease-in-out infinite; }
+  @keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-7px) rotate(-3deg); } }
+
+  .score-wrap { position: relative; margin-top: 6px; }
+  .score {
+    font-family: var(--f-display); font-size: clamp(84px, 16vw, 140px); line-height: 1;
+    color: #fff;
+    text-shadow: 0 6px 0 color-mix(in oklab, var(--red-d), #000 20%), 0 0 40px hsla(var(--risk-hue), 90%, 60%, 0.35);
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+  }
+  .score.pop { animation: pop 0.28s var(--ease-out); }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.14) rotate(-2deg); } 100% { transform: scale(1); } }
+  .score.zero { animation: dropIn 0.5s var(--ease-out); }
+  @keyframes dropIn { 0% { transform: translateY(-40px) scale(0.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .score-label { font-family: var(--f-hand); font-size: 22px; color: var(--muted); margin-top: -6px; }
+
+  .meters {
+    display: flex; gap: 10px; margin: 14px 0 6px; flex-wrap: wrap; justify-content: center;
+  }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: 7px 14px; font-size: 14px; color: var(--muted); backdrop-filter: blur(8px);
+    display: inline-flex; gap: 6px; align-items: baseline;
+  }
+  .chip b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chip.risk b { color: hsl(var(--risk-hue), 90%, 65%); transition: color 0.3s; }
+
+  /* ---------- the button ---------- */
+  .stage {
+    position: relative; width: min(78vw, 330px); aspect-ratio: 1;
+    display: grid; place-items: center; margin: 8px 0 4px;
+  }
+  .ring { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .track { stroke: rgba(255,255,255,.08); }
+  .ring .fill {
+    stroke: hsl(var(--risk-hue), 90%, 58%);
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px hsla(var(--risk-hue), 90%, 58%, .7));
+    transition: stroke-dashoffset 0.35s var(--ease-out), stroke 0.35s;
+  }
+  .ring .ticks { stroke: rgba(255,255,255,.18); stroke-width: 6; stroke-dasharray: 1.5 18.35; }
+
+  .big-btn {
+    position: relative; width: 74%; aspect-ratio: 1; border: 0; padding: 0; background: none;
+    cursor: pointer; border-radius: 50%; touch-action: manipulation;
+    animation: tremble 0.12s linear infinite;
+    outline: none;
+  }
+  .big-btn:focus-visible { box-shadow: 0 0 0 4px rgba(255,255,255,.6); }
+  @keyframes tremble {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(var(--shake), calc(var(--shake) * -0.5)); }
+    50% { transform: translate(calc(var(--shake) * -0.6), var(--shake)); }
+    75% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * -0.3)); }
+  }
+  .btn-base {
+    position: absolute; inset: 14% 0 0 0; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #d9d4e2, #8a849a 70%, #5d5870);
+    box-shadow: 0 22px 40px rgba(0,0,0,.55), inset 0 -10px 16px rgba(0,0,0,.35);
+  }
+  .btn-cap {
+    position: absolute; left: 9%; right: 9%; top: 0; bottom: 22%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #ff8a9e 0%, var(--red) 38%, var(--red-d) 85%);
+    box-shadow:
+      0 16px 0 #8e1230,
+      0 18px 0 #6c0d24,
+      inset 0 -10px 22px rgba(0,0,0,.25),
+      inset 0 8px 18px rgba(255,255,255,.35),
+      0 0 calc(var(--heat) * 60px) hsla(var(--risk-hue), 100%, 60%, calc(var(--heat) * .9));
+    transform: translateY(0);
+    transition: transform 0.09s ease-out, box-shadow 0.09s ease-out;
+    display: grid; place-items: center;
+  }
+  .btn-cap::after { /* glossy highlight */
+    content: ""; position: absolute; left: 18%; top: 9%; width: 44%; height: 26%;
+    border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+    transform: rotate(-18deg);
+  }
+  .btn-cap svg { width: 56%; height: 56%; transform: rotate(-12deg); opacity: .92; }
+  .big-btn.down .btn-cap {
+    transform: translateY(13px);
+    box-shadow:
+      0 3px 0 #8e1230,
+      0 5px 0 #6c0d24,
+      inset 0 -6px 16px rgba(0,0,0,.3),
+      inset 0 6px 14px rgba(255,255,255,.25),
+      0 0 calc(var(--heat) * 60px) hsla(var(--risk-hue), 100%, 60%, calc(var(--heat) * .9));
+  }
+  .crack {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  }
+  .big-btn.broken .crack { opacity: 1; animation: crackIn 0.25s ease-out; }
+  .big-btn.broken .btn-cap { filter: saturate(.4) brightness(.7); }
+  @keyframes crackIn { from { transform: scale(1.3); opacity: 0; } }
+
+  .roll {
+    font-family: var(--f-hand); font-size: 20px; color: var(--muted); min-height: 28px; margin-top: 8px;
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+  }
+  .die {
+    display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+    background: #fff; color: #1b1030; font: 800 15px var(--f-ui);
+    box-shadow: 0 3px 0 #b9a8cf;
+  }
+  .die.spin { animation: dieSpin 0.3s var(--ease-out); }
+  @keyframes dieSpin { from { transform: rotate(-180deg) scale(.4); } }
+  .roll .ok { color: var(--mint); }
+  .roll .bad { color: var(--red); }
+  .hint { font-size: 13px; color: var(--muted); opacity: .7; margin-top: 2px; }
+  kbd { font: 600 11px var(--f-ui); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; }
+
+  /* ---------- side panels ---------- */
+  .panel {
+    align-self: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px; backdrop-filter: blur(12px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    width: 100%; max-width: 300px;
+    animation: rise 0.7s var(--ease-out) both;
+  }
+  .panel.left { grid-area: left; justify-self: end; }
+  .panel.right { grid-area: right; justify-self: start; animation-delay: .1s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  .panel h3 {
+    margin: 0 0 12px; font-family: var(--f-hand); font-size: 24px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .panel h3 small { font: 500 12px var(--f-ui); color: var(--muted); }
+
+  .history { display: flex; flex-direction: column; gap: 6px; }
+  .hrow { display: grid; grid-template-columns: 22px 1fr 34px; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .hrow .bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .hrow .bar i {
+    display: block; height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, #6b2cff, var(--red), var(--yellow));
+    background-size: 300px 100%;
+    transform-origin: left; animation: grow 0.6s var(--ease-out) both;
+  }
+  .hrow b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .hrow.new { animation: slideIn 0.45s var(--ease-out); }
+  .hrow.best b { color: var(--yellow); }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } }
+  .empty { color: var(--muted); font-size: 14px; font-family: var(--f-hand); font-size: 19px; text-align: center; padding: 18px 0; opacity: .8; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat {
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-family: var(--f-display); font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat.hi .v { color: var(--yellow); }
+  .stat.wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+  .stat.bump { animation: bump 0.5s var(--ease-out); }
+  @keyframes bump { 40% { transform: scale(1.08); background: rgba(255,210,63,.18); } }
+
+  footer {
+    grid-area: foot; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted);
+  }
+  .rng-badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--card); cursor: help; }
+  .rng-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 10px currentColor; }
+  .rng-badge.true .rng-dot { background: var(--mint); }
+  .sig { font-family: var(--f-hand); font-size: 18px; }
+
+  /* ---------- floating fx ---------- */
+  .fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+  .plus {
+    position: absolute; font-family: var(--f-display); font-size: 26px; color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.35);
+    animation: floatUp 0.9s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(.6); opacity: 0; }
+    15% { opacity: 1; transform: translate(-50%, -80%) scale(1.15); }
+    100% { transform: translate(calc(-50% + var(--dx)), -260%) scale(.9); opacity: 0; }
+  }
+  .spark {
+    position: absolute; width: var(--s); height: var(--s); border-radius: 3px;
+    background: var(--c);
+    animation: burst var(--t) cubic-bezier(.15,.7,.3,1) forwards;
+  }
+  @keyframes burst {
+    0% { transform: translate(-50%, -50%) rotate(0); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); opacity: 0; }
+  }
+  .flash {
+    position: fixed; inset: 0; z-index: 25; pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255,255,255,.9), rgba(255,59,92,.6) 40%, rgba(255,59,92,0) 75%);
+    animation: flash 0.6s ease-out forwards;
+  }
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
+  /* ---------- overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px;
+    background: rgba(10, 4, 20, .62); backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .card {
+    width: min(440px, 100%); background: linear-gradient(180deg, #2a1546, #1b0e2e);
+    border: 1px solid var(--line); border-radius: 28px; padding: 28px 26px 24px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+    transform: scale(.85) translateY(20px); transition: transform 0.4s var(--ease-out);
+  }
+  .overlay.show .card { transform: none; }
+  .card h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 44px; line-height: 1.05; }
+  .card .boom { color: var(--red); text-shadow: 0 5px 0 #5c0f22; animation: boom 0.6s var(--ease-out); }
+  @keyframes boom { 0% { transform: scale(2.4) rotate(-8deg); opacity: 0; } 60% { transform: scale(.92) rotate(2deg); opacity: 1; } }
+  .card .final { font-family: var(--f-display); font-size: 92px; line-height: 1; margin: 8px 0 0; }
+  .card .final.record { color: var(--yellow); }
+  .badge-new {
+    display: inline-block; background: var(--yellow); color: #2a1546; font-weight: 800; font-size: 13px;
+    padding: 5px 12px; border-radius: 999px; letter-spacing: 1px; transform: rotate(-4deg);
+    animation: wiggle 0.8s ease-in-out infinite;
+  }
+  @keyframes wiggle { 50% { transform: rotate(4deg) scale(1.05); } }
+  .card p { color: var(--muted); line-height: 1.5; margin: 10px 0; }
+  .card p b { color: var(--ink); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 18px; text-align: left; }
+  .facts div { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 12px; color: var(--muted); }
+  .facts b { display: block; font-size: 18px; color: var(--ink); margin-top: 2px; }
+  .cta {
+    appearance: none; border: 0; cursor: pointer; width: 100%;
+    font: 800 18px var(--f-ui); color: #fff; padding: 16px; border-radius: 16px;
+    background: linear-gradient(180deg, #ff5a75, var(--red));
+    box-shadow: 0 6px 0 var(--red-d), 0 14px 30px rgba(255,59,92,.35);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--red-d); }
+  .cta:disabled { opacity: .55; cursor: wait; }
+  .rules { text-align: left; margin: 16px 0 20px; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .rules li { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; color: var(--muted); font-size: 15px; line-height: 1.35; }
+  .rules li span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.07); font-size: 18px; }
+  .rules li b { color: var(--ink); }
+  .link-btn { background: none; border: 0; color: var(--muted); font: 500 13px var(--f-ui); margin-top: 12px; cursor: pointer; text-decoration: underline; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .app {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "top top" "main main" "left right" "foot foot";
+      padding: 14px 16px 22px;
+    }
+    .panel { max-width: none; align-self: stretch; }
+    .panel.left, .panel.right { justify-self: stretch; }
+  }
+  @media (max-width: 620px) {
+    .app { grid-template-columns: 1fr; grid-template-areas: "top" "main" "right" "left" "foot"; gap: 14px; }
+    .brand-name { font-size: 22px; }
+    .brand-name small { display: none; }
+    .tools .label { display: none; }
+    footer { justify-content: center; text-align: center; }
+  }
+  /* ---------- inline explosion (no lose screen) ---------- */
+  .score.dead { color: var(--red); animation: deadShake 0.5s ease-in-out; text-shadow: 0 6px 0 #5c0f22, 0 0 50px rgba(255,59,92,.6); }
+  @keyframes deadShake {
+    0%, 100% { transform: none; } 20% { transform: translateX(-10px) rotate(-4deg); }
+    40% { transform: translateX(10px) rotate(4deg); } 60% { transform: translateX(-6px) rotate(-2deg); } 80% { transform: translateX(6px); }
+  }
+  .boom-text {
+    position: absolute; left: 50%; top: 42%; z-index: 2; pointer-events: none; white-space: nowrap;
+    font-family: var(--f-display); font-size: clamp(54px, 10vw, 84px); color: var(--yellow);
+    text-shadow: 0 5px 0 #a0182f, 0 0 30px rgba(255,59,92,.8);
+    transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 0;
+  }
+  .boom-text.go { animation: boomText 1.05s var(--ease-out) forwards; }
+  @keyframes boomText {
+    0% { transform: translate(-50%, -50%) scale(2.6) rotate(-14deg); opacity: 0; }
+    18% { transform: translate(-50%, -50%) scale(.9) rotate(-6deg); opacity: 1; }
+    30% { transform: translate(-50%, -50%) scale(1.05) rotate(-8deg); }
+    75% { opacity: 1; }
+    100% { transform: translate(-50%, -95%) scale(1) rotate(-8deg); opacity: 0; }
+  }
+  .record-pop {
+    position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 3; pointer-events: none;
+    display: none;
+  }
+  .record-pop.go { display: block; animation: recordPop 1.8s var(--ease-out) forwards; }
+  @keyframes recordPop {
+    0% { transform: translateX(-50%) scale(0); } 15% { transform: translateX(-50%) scale(1.15); }
+    25%, 80% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+  }
+  .roll .boom { color: var(--red); }
+  .panel .link-btn { display: block; margin: 12px auto 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+</style>
 </head>
 <body>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grain"></div>
+</div>
 
-    <div class="container">
-        <!-- Sidebar (now moved to the bottom left) -->
-        <div class="sidebar">
-            <h3>Last 10 Pipi</h3>
-            <div id="scores"></div>
-        </div>
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="16" cy="38" r="8"/><circle cx="27" cy="46" r="8"/>
+          <path d="M21 31 C30 21 45 14 54 18 C56 24 45 33 33 39"/>
+        </svg>
+      </div>
+      <div class="brand-name">Ultimate Pipi Clicker</div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="btn-sound" aria-label="Sound">
+        <svg id="ico-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+      <button class="icon-btn" id="btn-help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+        <span class="label">How to pipi</span>
+      </button>
+    </div>
+  </header>
 
-        <div class="main">
-            <!-- Logo with text next to it -->
-            <div class="logo-container">
-                <img src="logo.png" alt="Game Logo">
-                <h2>Ultimate Pipi Clicker</h2>
-            </div>
+  <main>
+    <h1 class="title" id="title" aria-label="Ultimate Pipi Clicker"></h1>
 
-            <!-- Main big title with Nabla font -->
-            <h1>Ultimate Pipi Clicker</h1>
-            <!-- Main score with Coiny font -->
-            <p><span id="clicks">0</span></p>
-
-            <!-- Replace text button with image button -->
-            <button id="click-btn">
-                <img src="buton_no.png" id="button-img" alt="Pipi Button">
-            </button>
-        </div>
-
-        <div class="stats">
-            <p>High Pipi: <span id="high-score">0</span></p>
-            <p>Lowest Pipi: <span id="low-score">N/A</span></p>
-            <p>Total Pipi: <span id="total-clicks">0</span></p>
-        </div>
-
-        <!-- Yosu 41 and Version 2.0 at the bottom right -->
-        <div class="version-info">
-            <p>Yosu41</p>
-            <p>Version 2.1</p>
-        </div>
+    <div class="score-wrap">
+      <div class="record-pop" id="record-pop"><span class="badge-new">NEW HIGH PIPI!</span></div>
+      <div class="score" id="score" aria-live="polite">0</div>
+      <div class="boom-text" id="boom-text" aria-hidden="true">BOOM!</div>
+      <div class="score-label">pipi</div>
     </div>
 
-    <script>
-    let clicks = 0;
-    let totalClicks = 0;
-    let highScore = 0;
-    let lowScore = null;
-    let last10Scores = [];
-    let failureChance = 0;
-    
-    // New variable to control debug mode
-    const debugMode = false; // Set to false to disable debug mode
+    <div class="meters">
+      <div class="chip risk"><span>Next click explodes</span> <b id="risk">0%</b></div>
+      <div class="chip"><span>Chance of getting here</span> <b id="odds">100%</b></div>
+    </div>
 
-    const clickBtn = document.getElementById('click-btn');
-    const clicksDisplay = document.getElementById('clicks');
-    const scoresDisplay = document.getElementById('scores');
-    const highScoreDisplay = document.getElementById('high-score');
-    const lowScoreDisplay = document.getElementById('low-score');
-    const totalClicksDisplay = document.getElementById('total-clicks');
-    const buttonImg = document.getElementById('button-img');
+    <div class="stage">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="92"/>
+        <circle class="ticks" cx="100" cy="100" r="92"/>
+        <circle class="fill" id="ring" cx="100" cy="100" r="92"/>
+      </svg>
+      <button class="big-btn" id="btn" aria-label="Click to pipi">
+        <div class="btn-base"></div>
+        <div class="btn-cap">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#3a0612" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="16" cy="38" r="8"/><circle cx="27" cy="46" r="8"/>
+            <path d="M21 31 C30 21 45 14 54 18 C56 24 45 33 33 39"/>
+          </svg>
+        </div>
+        <svg class="crack" viewBox="0 0 100 100" fill="none" stroke="#1b0510" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M50 38 L44 26 L47 16 M44 26 L35 22 M50 38 L60 30 L66 18 M60 30 L72 32 M50 38 L52 50 L44 60 M52 50 L64 56 M50 38 L38 42 L28 40"/>
+        </svg>
+      </button>
+    </div>
 
-    // Create a debug button dynamically if debugMode is true
-    function createDebugButton() {
-        if (!debugMode) return;
-        
-        const debugButton = document.createElement('button');
-        debugButton.textContent = 'Delete Game Data';
-        debugButton.style.position = 'absolute';
-        debugButton.style.top = '10px';
-        debugButton.style.left = '10px';
-        debugButton.style.backgroundColor = 'red';
-        debugButton.style.color = 'white';
-        debugButton.style.padding = '10px';
-        debugButton.style.border = 'none';
-        debugButton.style.cursor = 'pointer';
-        
-        debugButton.addEventListener('click', () => {
-            // Clears all localStorage data for this game
-            localStorage.removeItem('highScore');
-            localStorage.removeItem('lowScore');
-            localStorage.removeItem('totalClicks');
-            localStorage.removeItem('last10Scores');
-            alert('Game data has been deleted!');
-            resetGameData();
-        });
-        
-        document.body.appendChild(debugButton);
+    <div class="roll" id="roll"><span>Click to pipi! The first pipi is always safe.</span></div>
+    <div class="hint"><kbd>Space</kbd> / <kbd>Enter</kbd> to pipi too</div>
+  </main>
+
+  <section class="panel left" aria-labelledby="h-last">
+    <h3 id="h-last"><span>Last 10 Pipi</span> <small id="avg"></small></h3>
+    <div class="history" id="history"></div>
+  </section>
+
+  <section class="panel right" aria-labelledby="h-stats">
+    <h3 id="h-stats"><span>Pipi Stats</span></h3>
+    <div class="stats">
+      <div class="stat hi" id="st-high"><div class="k">High Pipi</div><div class="v" id="high">0</div></div>
+      <div class="stat"><div class="k">Lowest Pipi</div><div class="v" id="low">–</div></div>
+      <div class="stat"><div class="k">Total Pipi</div><div class="v" id="total">0</div></div>
+      <div class="stat"><div class="k">Explosions</div><div class="v" id="runs">0</div></div>
+      <div class="stat wide"><div class="k">Chance of your High Pipi</div><div class="v" id="highodds" style="font-size:20px">–</div></div>
+    </div>
+    <button class="link-btn" id="btn-reset">Reset pipi stats</button>
+  </section>
+
+  <footer>
+    <span class="rng-badge" id="rng-badge" tabindex="0"><span class="rng-dot"></span><span id="rng-text">crypto</span></span>
+    <span class="sig">Yosu41 · Version 3.0</span>
+  </footer>
+</div>
+
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<!-- intro / rules (first visit only, or via "How to pipi") -->
+<div class="overlay" id="ov-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="card">
+    <h2 id="intro-title">Welcome!</h2>
+    <ul class="rules">
+      <li><span>👆</span><div>Every click gives you <b>+1 pipi</b>.</div></li>
+      <li><span>🎲</span><div>But every click <b>raises the explode chance by 1%</b>: click 1 is 0%, click 2 is 1%, click 3 is 2%…</div></li>
+      <li><span>💥</span><div>If it explodes, your pipi <b>goes back to 0</b>. Reaching 100 is basically impossible.</div></li>
+      <li><span>🌩️</span><div>Dice are <b>truly random</b>: random.org atmospheric noise + your browser's crypto generator.</div></li>
+    </ul>
+    <button class="cta" id="intro-go">Click to pipi!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   *  Randomness
+   *  - cryptoInt(n): unbiased integer in [0, n) via rejection sampling
+   *  - true random pool from random.org (atmospheric noise), prefetched
+   *  - final roll = (trueValue + cryptoValue) mod 100  -> uniform if either is uniform
+   * ========================================================= */
+  const RNG = {
+    pool: [],
+    fetching: false,
+    retryAt: 0,
+    online: false,
+    BATCH: 200,
+    LOW: 40,
+    cryptoInt(n) {
+      const limit = Math.floor(0x100000000 / n) * n; // largest multiple of n not above 2^32
+      const buf = new Uint32Array(1);
+      do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+      return buf[0] % n;
+    },
+    async refill() {
+      if (this.fetching || this.pool.length >= this.LOW || Date.now() < this.retryAt) return;
+      this.fetching = true;
+      try {
+        const url = `https://www.random.org/integers/?num=${this.BATCH}&min=0&max=99&col=1&base=10&format=plain&rnd=new`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const nums = (await res.text()).trim().split(/\s+/).map(Number)
+          .filter((x) => Number.isInteger(x) && x >= 0 && x < 100);
+        if (nums.length < this.BATCH / 2) throw new Error('bad payload');
+        this.pool.push(...nums);
+        this.online = true;
+      } catch (e) {
+        this.online = false;
+        this.retryAt = Date.now() + 60000; // back off for a minute
+      } finally {
+        this.fetching = false;
+        renderBadge();
+      }
+    },
+    roll() {
+      const c = this.cryptoInt(100);
+      const tv = this.pool.length ? this.pool.shift() : null;
+      if (this.pool.length < this.LOW) this.refill();
+      if (tv === null) {
+        if (this.online) { this.online = false; renderBadge(); }
+        return { value: c, src: 'crypto' };
+      }
+      return { value: (tv + c) % 100, src: 'true' };
+    },
+  };
+
+  /* =========================================================
+   *  Probability
+   *  Score s means s safe clicks with explode chances 0%,1%,...,(s-1)%.
+   *  P(reach s) = Π_{k=0}^{s-1} (1 - k/100)
+   * ========================================================= */
+  const reachProb = (s) => {
+    let p = 1;
+    for (let k = 0; k < s; k++) p *= 1 - k / 100;
+    return p;
+  };
+  const fmtPct = (p) => {
+    const v = p * 100;
+    if (v <= 0) return '0%';
+    if (v >= 99.95) return '100%';
+    if (v >= 10) return v.toFixed(1).replace(/\.0$/, '') + '%';
+    if (v >= 0.0001) return String(parseFloat(v.toPrecision(2))) + '%';
+    return v.toExponential(1) + '%';
+  };
+
+  /* =========================================================
+   *  State (with migration from v2 localStorage keys)
+   * ========================================================= */
+  const KEY = 'upc.v3';
+  const fresh = () => ({ high: 0, low: null, total: 0, runs: 0, sum: 0, last: [] });
+  const num = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && typeof s === 'object') return Object.assign(fresh(), s);
+    } catch (_) {}
+    // migrate from the old version (keys: highScore, lowScore, totalClicks, last10Scores)
+    const s = fresh();
+    s.high = num(localStorage.getItem('highScore')) ?? 0;
+    s.low = num(localStorage.getItem('lowScore')); // old version could store "null" -> NaN; handled
+    s.total = num(localStorage.getItem('totalClicks')) ?? 0;
+    try {
+      const l = JSON.parse(localStorage.getItem('last10Scores'));
+      if (Array.isArray(l)) s.last = l.map(num).filter((x) => x !== null).slice(0, 10);
+    } catch (_) {}
+    s.runs = s.last.length; s.sum = s.last.reduce((a, b) => a + b, 0);
+    return s;
+  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+  const S = load();
+  let clicks = 0;        // current run
+  let soundOn = localStorage.getItem('upc.sound') !== '0';
+
+  /* =========================================================
+   *  DOM
+   * ========================================================= */
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    app: $('app'), score: $('score'), risk: $('risk'), odds: $('odds'), ring: $('ring'), btn: $('btn'),
+    roll: $('roll'), history: $('history'), avg: $('avg'), high: $('high'), low: $('low'), total: $('total'),
+    runs: $('runs'), highodds: $('highodds'), stHigh: $('st-high'), fx: $('fx'), badge: $('rng-badge'), badgeText: $('rng-text'),
+    ovIntro: $('ov-intro'), boom: $('boom-text'), recordPop: $('record-pop'),
+  };
+  const RING_C = 2 * Math.PI * 92;
+  el.ring.style.strokeDasharray = RING_C;
+  el.ring.style.strokeDashoffset = RING_C;
+
+  function renderTitle() {
+    const txt = 'Ultimate Pipi Clicker';
+    $('title').innerHTML = [...txt].map((ch, i) =>
+      ch === ' ' ? ' ' : `<span style="animation-delay:${(i * 0.06).toFixed(2)}s">${ch}</span>`).join('');
+  }
+
+  /* =========================================================
+   *  Render
+   * ========================================================= */
+  function renderLive() {
+    const risk = Math.min(clicks, 100);
+    el.score.textContent = clicks;
+    el.risk.textContent = risk + '%';
+    el.odds.textContent = fmtPct(reachProb(clicks));
+    el.ring.style.strokeDashoffset = RING_C * (1 - risk / 100);
+
+    const heat = Math.min(1, risk / 40);
+    const root = document.documentElement.style;
+    root.setProperty('--heat', heat.toFixed(3));
+    root.setProperty('--risk-hue', Math.round(145 - 145 * Math.min(1, risk / 35)));
+    root.setProperty('--shake', (risk < 8 ? 0 : Math.min(5, (risk - 8) / 6)).toFixed(2) + 'px');
+  }
+
+  function renderStats(newIndex = -1) {
+    el.high.textContent = S.high;
+    el.low.textContent = S.low === null ? '–' : S.low;
+    el.total.textContent = S.total.toLocaleString('en');
+    el.runs.textContent = S.runs.toLocaleString('en');
+    el.highodds.textContent = S.high > 0 ? fmtPct(reachProb(S.high)) : '–';
+    el.avg.textContent = S.runs ? `avg ${(S.sum / S.runs).toFixed(1)}` : '';
+
+    if (!S.last.length) {
+      el.history.innerHTML = '<div class="empty">No pipi explosions yet…</div>';
+      return;
     }
+    const max = Math.max(...S.last, 1);
+    el.history.innerHTML = S.last.map((v, i) => `
+      <div class="hrow${i === newIndex ? ' new' : ''}${v === S.high && v > 0 ? ' best' : ''}">
+        <span>${i + 1}.</span>
+        <div class="bar"><i style="width:${Math.max(4, (v / max) * 100)}%;animation-delay:${i * 0.03}s"></i></div>
+        <b>${v}</b>
+      </div>`).join('');
+  }
 
-    function getRandomNumber() {
-        const array = new Uint32Array(1);
-        window.crypto.getRandomValues(array);
-        return array[0] / (0xFFFFFFFF + 1);
-    }
+  function renderBadge() {
+    const on = RNG.pool.length > 0 || RNG.online;
+    el.badge.classList.toggle('true', on);
+    el.badgeText.textContent = on ? 'True random: random.org' : 'Crypto RNG (fallback)';
+    el.badge.title = 'Each roll = (random.org atmospheric noise + crypto.getRandomValues) mod 100. ' +
+      'If either source is truly random, the result is fair. If random.org is unreachable, crypto alone is used.';
+  }
 
-    function loadGameData() {
-        const savedHighScore = localStorage.getItem('highScore');
-        const savedLowScore = localStorage.getItem('lowScore');
-        const savedTotalClicks = localStorage.getItem('totalClicks');
-        const savedLast10Scores = localStorage.getItem('last10Scores');
+  function renderSoundIcon() {
+    $('ico-sound').innerHTML = soundOn
+      ? '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'
+      : '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>';
+  }
 
-        if (savedHighScore !== null) highScore = parseInt(savedHighScore);
-        if (savedLowScore !== null) lowScore = parseInt(savedLowScore);
-        if (savedTotalClicks !== null) totalClicks = parseInt(savedTotalClicks);
-        if (savedLast10Scores !== null) last10Scores = JSON.parse(savedLast10Scores);
-
-        highScoreDisplay.textContent = highScore;
-        lowScoreDisplay.textContent = lowScore === null ? 'N/A' : lowScore;
-        totalClicksDisplay.textContent = totalClicks;
-        updateScoresDisplay();
-    }
-
-    function saveGameData() {
-        localStorage.setItem('highScore', highScore);
-        localStorage.setItem('lowScore', lowScore);
-        localStorage.setItem('totalClicks', totalClicks);
-        localStorage.setItem('last10Scores', JSON.stringify(last10Scores));
-    }
-
-    function resetGameData() {
-        clicks = 0;
-        totalClicks = 0;
-        highScore = 0;
-        lowScore = null;
-        last10Scores = [];
-        failureChance = 0;
-
-        highScoreDisplay.textContent = highScore;
-        lowScoreDisplay.textContent = 'N/A';
-        totalClicksDisplay.textContent = totalClicks;
-        clicksDisplay.textContent = clicks;
-
-        updateScoresDisplay();
-    }
-
-    function updateScoresDisplay() {
-        scoresDisplay.innerHTML = '';
-        last10Scores.forEach(score => {
-            const div = document.createElement('div');
-            div.classList.add('score');
-            div.textContent = `Score: ${score}`;
-            scoresDisplay.appendChild(div);
-        });
-    }
-
-    function checkHighScore() {
-        if (clicks > highScore) {
-            highScore = clicks;
-        }
-        if (lowScore === null || clicks < lowScore) {
-            lowScore = clicks;
-        }
-        saveGameData();
-        highScoreDisplay.textContent = highScore;
-        lowScoreDisplay.textContent = lowScore === null ? 'N/A' : lowScore;
-    }
-
-    clickBtn.addEventListener('mousedown', () => {
-        buttonImg.src = 'buton_yes.png';
-
-        const randomNumber = getRandomNumber() * 100;
-        if (randomNumber < failureChance) {
-            last10Scores.unshift(clicks);
-            if (last10Scores.length > 10) last10Scores.pop();
-
-            checkHighScore();
-
-            totalClicks++;
-            clicks = 0;
-            failureChance = 0;
-
-            saveGameData();
-            updateScoresDisplay();
-            totalClicksDisplay.textContent = totalClicks;
-
-        } else {
-            clicks++;
-            totalClicks++;
-            failureChance = Math.min(failureChance + 1, 100);
-        }
-
-        clicksDisplay.textContent = clicks;
-        totalClicksDisplay.textContent = totalClicks;
+  /* =========================================================
+   *  Sound (WebAudio, no files)
+   * ========================================================= */
+  let ac = null;
+  const audio = () => {
+    if (!soundOn) return null;
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  };
+  function sClick(level) {
+    const a = audio(); if (!a) return;
+    const now = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = 'triangle';
+    const f = 320 + level * 14;
+    o.frequency.setValueAtTime(f, now);
+    o.frequency.exponentialRampToValueAtTime(f * 1.9, now + 0.06);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.25, now + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    o.connect(g).connect(a.destination); o.start(now); o.stop(now + 0.13);
+  }
+  function sBoom() {
+    const a = audio(); if (!a) return;
+    const now = a.currentTime, len = 0.9;
+    const buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
+    const n = a.createBufferSource(); n.buffer = buf;
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3000, now); lp.frequency.exponentialRampToValueAtTime(120, now + len);
+    const g = a.createGain(); g.gain.value = 0.7;
+    n.connect(lp).connect(g).connect(a.destination); n.start(now);
+    const o = a.createOscillator(), og = a.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(35, now + 0.5);
+    og.gain.setValueAtTime(0.8, now); og.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+    o.connect(og).connect(a.destination); o.start(now); o.stop(now + 0.6);
+  }
+  function sRecord() {
+    const a = audio(); if (!a) return;
+    [523, 659, 784, 1047].forEach((f, i) => {
+      const now = a.currentTime + 0.35 + i * 0.09;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      o.connect(g).connect(a.destination); o.start(now); o.stop(now + 0.26);
     });
+  }
 
-    clickBtn.addEventListener('mouseup', () => {
-        buttonImg.src = 'buton_no.png';
-    });
+  /* =========================================================
+   *  FX (Math.random here is cosmetic only, never used for the game)
+   * ========================================================= */
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function plusOne(x, y) {
+    const p = document.createElement('div');
+    p.className = 'plus'; p.textContent = '+1';
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.setProperty('--dx', rand(-40, 40) + 'px');
+    el.fx.appendChild(p);
+    p.addEventListener('animationend', () => p.remove());
+  }
+  function sparks(x, y, count, colors, power) {
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      const ang = rand(0, Math.PI * 2), dist = rand(power * 0.4, power);
+      s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(ang) * dist}px;--y:${Math.sin(ang) * dist}px;` +
+        `--r:${rand(-540, 540)}deg;--s:${rand(5, 12)}px;--t:${rand(0.5, 1.1)}s;--c:${colors[i % colors.length]}`;
+      el.fx.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    }
+  }
+  function restart(node, cls) { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
-    window.onload = function () {
-        alert("Welcome to the Clicking Game! Game rule is every time you click, the chance of failure increases by 1%. If you fail, you'll have to start over. Try to reach 100%! GOOD LUCK!!!");
-        alert("Best score is 42 so far.");
-        loadGameData();
-        createDebugButton(); // Add the debug button if debugMode is true
-    };
+  /* =========================================================
+   *  Game
+   * ========================================================= */
+  let fxTimer = 0; // clears the cosmetic "broken" look; never blocks input
+
+  function clearBroken() {
+    clearTimeout(fxTimer);
+    el.btn.classList.remove('broken');
+    el.score.classList.remove('dead');
+  }
+
+  function press(x, y) {
+    if (el.ovIntro.classList.contains('show')) return;
+    const risk = Math.min(clicks, 100);   // explode chance in % for THIS click
+    const r = RNG.roll();                  // uniform integer 0..99
+    const exploded = r.value < risk;       // P(exploded) = risk / 100 exactly
+    S.total++;
+
+    if (!exploded) {
+      clearBroken();
+      clicks++;
+      sClick(clicks);
+      plusOne(x, y - 30);
+      if (clicks % 10 === 0) sparks(x, y, 14, ['#ffd23f', '#fff', '#3ddc97'], 120);
+      restart(el.score, 'pop');
+      el.roll.innerHTML =
+        `<span class="die spin">${r.value}</span><span>≥ ${risk}</span><span class="ok">✓ safe pipi</span>`;
+      renderLive();
+      el.total.textContent = S.total.toLocaleString('en');
+      save();
+      return;
+    }
+
+    // ---- explosion: plays on the page, the next run starts instantly ----
+    const score = clicks;
+    const isRecord = score > S.high;
+    S.runs++; S.sum += score;
+    S.last.unshift(score); if (S.last.length > 10) S.last.length = 10;
+    if (isRecord) S.high = score;
+    if (S.low === null || score < S.low) S.low = score;
+    clicks = 0;
+    save();
+    renderLive();
+    renderStats(0);
+
+    el.roll.innerHTML =
+      `<span class="die spin">${r.value}</span><span>&lt; ${risk}</span>` +
+      `<span class="boom">💥 exploded at ${score}</span><span>· ${fmtPct(reachProb(score))} get that far</span>`;
+    sBoom(); if (isRecord) sRecord();
+    el.btn.classList.add('broken');
+    el.score.classList.remove('pop', 'zero');
+    restart(el.score, 'dead');
+    restart(el.boom, 'go');
+    restart(el.app, 'shake');
+    const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl);
+    fl.addEventListener('animationend', () => fl.remove());
+    sparks(x, y, 46, ['#ff3b5c', '#ffd23f', '#ff8a9e', '#fff', '#6b2cff'], 340);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    if (isRecord) { restart(el.recordPop, 'go'); restart(el.stHigh, 'bump'); }
+
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(clearBroken, 600);
+  }
+
+  /* =========================================================
+   *  Input
+   * ========================================================= */
+  el.btn.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    el.btn.classList.add('down');
+    press(e.clientX, e.clientY);
+  });
+  const up = () => el.btn.classList.remove('down');
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.btn.addEventListener(ev, up));
+  el.btn.addEventListener('click', (e) => e.preventDefault());
+  el.btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const keysDown = new Set();
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'NumpadEnter') return;
+    if (el.ovIntro.classList.contains('show')) return; // let the dialog button handle it
+    e.preventDefault();
+    if (keysDown.has(e.code)) return; // no auto-repeat
+    keysDown.add(e.code);
+    const r = el.btn.getBoundingClientRect();
+    el.btn.classList.add('down');
+    press(r.left + r.width / 2, r.top + r.height * 0.35);
+  });
+  document.addEventListener('keyup', (e) => { keysDown.delete(e.code); if (!keysDown.size) up(); });
+
+  $('intro-go').addEventListener('click', () => {
+    el.ovIntro.classList.remove('show');
+    localStorage.setItem('upc.seenIntro', '1');
+    audio();
+    el.btn.focus();
+  });
+  $('btn-help').addEventListener('click', () => { el.ovIntro.classList.add('show'); $('intro-go').focus(); });
+  $('btn-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('upc.sound', soundOn ? '1' : '0');
+    renderSoundIcon();
+    if (soundOn) sClick(5);
+  });
+  $('btn-reset').addEventListener('click', () => {
+    if (!confirm('Delete all your pipi stats?')) return;
+    Object.assign(S, fresh()); save(); renderStats();
+  });
+
+  /* =========================================================
+   *  Boot
+   * ========================================================= */
+  localStorage.removeItem('upc.lang'); // language toggle was removed
+  renderTitle();
+  renderSoundIcon();
+  renderLive();
+  renderStats();
+  renderBadge();
+  RNG.refill();
+  if (!localStorage.getItem('upc.seenIntro')) {
+    el.ovIntro.classList.add('show');
+    setTimeout(() => $('intro-go').focus(), 50);
+  }
+
+  // console helpers: upc.selfTest()
+  window.upc = {
+    rng: RNG,
+    selfTest(n = 100000) {
+      const counts = new Array(100).fill(0);
+      for (let i = 0; i < n; i++) counts[RNG.cryptoInt(100)]++;
+      const exp = n / 100;
+      const chi2 = counts.reduce((a, c) => a + (c - exp) ** 2 / exp, 0);
+      return { n, chi2: +chi2.toFixed(1), note: 'df=99, ~99±14 is healthy' };
+    },
+  };
+})();
 </script>
-
-
 </body>
 </html>
